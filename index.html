@@ -157,6 +157,15 @@
   .page.on{transform:none;visibility:visible}
   .page h2{font-weight:800;font-size:clamp(2.4rem,11vw,4.6rem);letter-spacing:-.045em;line-height:1.02;max-width:640px;margin:0 auto}
   .page .body{max-width:640px;margin:1.2em auto 0;font-size:clamp(1.05rem,4.4vw,1.3rem);line-height:1.6;color:#d8d8de;white-space:pre-line}
+  .page.ph{display:flex;flex-direction:column;justify-content:space-between;min-height:100%}
+  .page.ph::before{display:none}
+  .pbg{position:fixed;inset:0;z-index:-1;pointer-events:none}
+  .pbg img{width:100%;height:100%;object-fit:cover;object-position:50% 50%;display:block}
+  .pbg::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,.62),rgba(0,0,0,.15) 32%,transparent 50%,rgba(0,0,0,.6))}
+  .page.ph h2{background:none;color:#fff;-webkit-text-fill-color:#fff;text-shadow:0 2px 18px rgba(0,0,0,.45)}
+  .page.ph .body{width:100%;margin-top:2em;padding:1.3em 1.35em 1.4em;color:#f5f5f7;
+    background:rgba(18,18,22,.55);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);
+    border-radius:28px;border:1px solid rgba(255,255,255,.14);box-shadow:0 30px 80px rgba(0,0,0,.45)}
   .back{position:fixed;top:calc(14px + env(safe-area-inset-top));left:14px;z-index:2;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.16);
     background:rgba(20,20,24,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#f5f5f7;display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
   .back svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -193,10 +202,11 @@
   <a data-page="pg-sad">если ты грустишь</a>
   <a data-page="pg-miss">если скучаешь</a>
 </nav>
-<div class="page" id="pg-sad" style="--c:120,160,255">
+<div class="page ph" id="pg-sad" style="--c:120,160,255">
+  <div class="pbg"><img src="sad.jpg" alt="" loading="lazy"></div>
   <button class="back" aria-label="Назад"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
   <h2 class="grad">если ты грустишь</h2>
-  <div class="body"></div>
+  <div class="body">Милая моя, если тебе грустно, то напиши мне пожалуйста. Все обязательно будет хорошо, я обещаю, тебе не стоит грустить, лучше улыбайся, ведь твоя улыбка самая очаровательная в мире, тебе это к лицу, однозначно.</div>
 </div>
 <div class="page" id="pg-miss" style="--c:255,92,143">
   <button class="back" aria-label="Назад"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
