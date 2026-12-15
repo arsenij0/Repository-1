@@ -122,6 +122,13 @@
 
   /* ---------- overlays ---------- */
   #fx{position:fixed;inset:0;width:100%;height:100%;z-index:90;pointer-events:none}
+  .snd{position:fixed;top:calc(14px + env(safe-area-inset-top));right:14px;z-index:95;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.16);
+    background:rgba(20,20,24,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#f5f5f7;display:flex;align-items:center;justify-content:center;cursor:pointer;
+    opacity:0;pointer-events:none;transition:opacity 1s 1.5s,transform .2s;-webkit-tap-highlight-color:transparent}
+  .opened .snd{opacity:1;pointer-events:auto}
+  .snd:active{transform:scale(.9)}
+  .snd svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .snd .off,.snd.muted .on{display:none}.snd.muted .off{display:block}
   .dots{position:fixed;right:14px;top:50%;transform:translateY(-50%);z-index:50;display:flex;flex-direction:column;gap:10px;opacity:0;transition:opacity 1s 1s}
   .opened .dots{opacity:1}
   .dots i{display:block;width:6px;height:6px;border-radius:3px;background:rgba(255,255,255,.28);cursor:pointer;transition:height .4s cubic-bezier(.16,1,.3,1),background .4s}
@@ -148,6 +155,8 @@
 <div id="ambs"></div>
 <canvas id="c"></canvas>
 <canvas id="fx"></canvas>
+<audio id="bgm" src="music.mp3" loop preload="auto" playsinline></audio>
+<button class="snd" id="snd" aria-label="Звук"><svg class="on" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg><svg class="off" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg></button>
 <div class="dots" id="dots"></div>
 
 <div id="intro" role="button" aria-label="Нажми на сердечко">
@@ -306,10 +315,21 @@ function burst(px,py,n,power){for(let k=0;k<n;k++){const an=Math.random()*Math.P
  fc.shadowBlur=0;
  requestAnimationFrame(ff)})();
 
+// ---- background music: starts softly on the heart tap, toggle in the corner ----
+const bgm=$('bgm'),snd=$('snd');let actx,gain,muted=false;
+function fadeTo(v,t){if(gain){const n=actx.currentTime;gain.gain.cancelScheduledValues(n);gain.gain.setValueAtTime(gain.gain.value,n);gain.gain.linearRampToValueAtTime(v,n+t)}else bgm.volume=v}
+function startMusic(){try{const AC=window.AudioContext||window.webkitAudioContext;
+    if(AC&&!actx){actx=new AC();gain=actx.createGain();gain.gain.value=0;actx.createMediaElementSource(bgm).connect(gain).connect(actx.destination)}}catch(e){gain=null}
+  if(!gain)bgm.volume=.5;
+  bgm.play().then(()=>fadeTo(.55,4)).catch(()=>{})}
+snd.onclick=()=>{muted=!muted;snd.classList.toggle('muted',muted);
+  if(muted){fadeTo(0,.6);setTimeout(()=>{if(muted)bgm.pause()},650)}else{if(actx&&actx.state==='suspended')actx.resume();bgm.play().catch(()=>{});fadeTo(.55,1.5)}};
+document.addEventListener('visibilitychange',()=>{if(!opened||muted)return;if(document.hidden)bgm.pause();else bgm.play().catch(()=>{})});
+
 // ---- intro open ----
 const intro=$('intro');let opened=false;
 intro.addEventListener('click',()=>{if(opened)return;opened=true;intro.classList.add('boom');
-  if(navigator.vibrate)navigator.vibrate(30);
+  startMusic();if(navigator.vibrate)navigator.vibrate(30);
   setTimeout(()=>burst(innerWidth/2,innerHeight*.47,50,7),150);
   setTimeout(()=>{burst(innerWidth/2,innerHeight/2,50,9);intro.classList.add('gone');
     const de=document.documentElement;de.classList.remove('locked');de.classList.add('opened');
@@ -317,7 +337,7 @@ intro.addEventListener('click',()=>{if(opened)return;opened=true;intro.classList
     requestAnimationFrame(()=>{onScroll();upd()})},750)});
 
 // ---- hearts on tap anywhere ----
-document.addEventListener('pointerdown',ev=>{if(!opened||ev.target.closest('.arrow,.dots,.pbtn'))return;burst(ev.clientX,ev.clientY,12,5)});
+document.addEventListener('pointerdown',ev=>{if(!opened||ev.target.closest('.arrow,.dots,.pbtn,.snd'))return;burst(ev.clientX,ev.clientY,12,5)});
 
 // ---- yes / no ----
 $('yes').onclick=ev=>{$('ans').innerHTML='<span class="grad">правильно, милая, это мы)</span>';
