@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Old+Standard+TT:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="/kitty.jpg">
+<link rel="preload" as="image" href="kitty.jpg">
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
   html{scroll-snap-type:y mandatory;scroll-behavior:smooth;background:#140b05}
@@ -271,14 +271,14 @@
 </section>
 
 <section id="s4">
-  <div class="photo" id="ph"><img class="lofi" src="/kitty.jpg" alt="" id="phimg"><div class="itsu">это ты</div></div>
+  <div class="photo" id="ph"><img class="lofi" src="kitty.jpg" alt="" id="phimg"><div class="itsu">это ты</div></div>
   <button class="arrow white late" style="--d:3.5s" data-next="s5" aria-label="Листай вниз">
     <svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/><path d="M5 3l7 7 7-7"/></svg>
   </button>
 </section>
 
 <section id="s5">
-  <div class="mc" id="mc"><img src="/mc.jpg" alt=""></div>
+  <div class="mc" id="mc"><img src="mc.jpg" alt=""></div>
   <div class="avv ca" id="avv">аввв</div>
   <button class="arrow late" style="--d:2.5s" data-next="s6" aria-label="Листай вниз">
     <svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/><path d="M5 3l7 7 7-7"/></svg>
@@ -286,7 +286,7 @@
 </section>
 
 <section id="s6">
-  <div class="us" id="us"><img class="lofi" src="/us.jpg" alt=""></div>
+  <div class="us" id="us"><img class="lofi" src="us.jpg" alt=""></div>
   <div class="we ca">мы?)</div>
   <button class="arrow white late" style="--d:3s" data-next="s7" aria-label="Листай вниз">
     <svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/><path d="M5 3l7 7 7-7"/></svg>
@@ -307,7 +307,7 @@
 </section>
 
 <section id="s8">
-  <div class="snowbg" id="snowbg"><img src="/snow.jpg" alt=""></div>
+  <div class="snowbg" id="snowbg"><img src="snow.jpg" alt=""></div>
   <button class="arrow white late" style="--d:13s" data-next="s9" aria-label="Листай вниз">
     <svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/><path d="M5 3l7 7 7-7"/></svg>
   </button>
@@ -315,7 +315,7 @@
 </section>
 
 <section id="s9">
-  <div class="gifw"><img src="/love.gif" alt=""></div>
+  <div class="gifw"><img src="love.gif" alt=""></div>
 </section>
 
 <script>
@@ -323,7 +323,7 @@ if('scrollRestoration' in history)history.scrollRestoration='manual';
 const $=id=>document.getElementById(id), clamp=v=>Math.min(1,Math.max(0,v)), ease=t=>t*t*(3-2*t);
 
 // Apple-style emoji on non-Apple devices
-if(!/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent))document.querySelectorAll('.cry span').forEach(s=>{s.innerHTML='<img src="/cry.png" alt="😭">'});
+if(!/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent))document.querySelectorAll('.cry span').forEach(s=>{s.innerHTML='<img src="cry.png" alt="😭">'});
 
 // split texts into letters (words kept unbroken)
 document.querySelectorAll('.say').forEach(el=>{let i=0;const step=0.06;
