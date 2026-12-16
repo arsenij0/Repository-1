@@ -37,6 +37,15 @@
   .cry span{display:inline-block;opacity:0;transform:translateY(-60px) scale(.5)}
   .show .cry span{animation:pop 1s cubic-bezier(.3,1.4,.5,1) forwards, sob 1.4s ease-in-out infinite}
 
+  /* ---------- 1: video behind the title ---------- */
+  #s1{overflow:hidden}
+  .vbg{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:0;transition:opacity 1.6s ease .2s;
+    -webkit-mask:linear-gradient(to bottom,#000 72%,transparent);mask:linear-gradient(to bottom,#000 72%,transparent)}
+  .opened .vbg{opacity:1}
+  .vbg video{width:100%;height:100%;object-fit:cover;object-position:50% 40%;display:block}
+  .vbg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 90% 60% at 50% 50%,rgba(0,0,0,.5),rgba(0,0,0,.28) 70%),linear-gradient(to bottom,rgba(0,0,0,.35),transparent 30%)}
+  #s1 .par{position:relative;z-index:1}
+  h1.grad{filter:none}
   /* ---------- arrows ---------- */
   .arrow{position:absolute;bottom:calc(28px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:5;cursor:pointer;background:none;border:0;
     display:flex;flex-direction:column;align-items:center;gap:6px;font-family:inherit;color:rgba(245,245,247,.75)}
@@ -228,6 +237,7 @@
 </div>
 
 <section id="s1">
+  <div class="vbg" id="vbg"><video id="v1" src="love.mp4" poster="love.jpg" muted loop playsinline preload="auto"></video></div>
   <div class="par">
     <h1 class="grad">I love you so much</h1>
   </div>
@@ -327,10 +337,11 @@ function calcProg(){const y=scrollY;let k=0;
 // scroll-driven, continuous transitions (free scrolling, no snapping)
 let prog=0;
 const PARS=[...document.querySelectorAll('.par')].map(el=>({el,sec:el.closest('section')}));
-const kit=$('kit'),kimg=kit.querySelector('img'),us=$('us'),usm=$('usm'),mc=$('mc'),sb=$('snowbg'),letter=$('letter');
+const v1=$('v1');const kit=$('kit'),kimg=kit.querySelector('img'),us=$('us'),usm=$('usm'),mc=$('mc'),sb=$('snowbg'),letter=$('letter');
 function rel(sec){return (sec.offsetTop-scrollY)/innerHeight}   // 0 = section fills screen, +1 below, -1 above
 function onScroll(){prog=calcProg();const vh=innerHeight;
   ambs.forEach((a,i)=>a.style.opacity=Math.max(0,1-Math.abs(prog-i)));
+  if(opened){$('vbg').style.opacity=clamp(1-prog*1.2);if(prog>1.1){if(!v1.paused)v1.pause()}else if(v1.paused&&!document.hidden)v1.play().catch(()=>{})}
   for(const p of PARS){const r=rel(p.sec),ar=Math.abs(r);
     p.el.style.opacity=clamp(1-ar*1.5);
     p.el.style.transform=`translate3d(0,${-r*vh*.35}px,0) scale(${1-ar*.08})`;
@@ -388,7 +399,7 @@ document.addEventListener('visibilitychange',()=>{if(!opened||muted)return;if(do
 // ---- intro open ----
 const intro=$('intro');let opened=false;
 intro.addEventListener('click',()=>{if(opened)return;opened=true;intro.classList.add('boom');
-  startMusic();if(navigator.vibrate)navigator.vibrate(30);
+  v1.muted=true;v1.play().catch(()=>{});startMusic();if(navigator.vibrate)navigator.vibrate(30);
   setTimeout(()=>burst(innerWidth/2,innerHeight*.47,50,7),150);
   setTimeout(()=>{burst(innerWidth/2,innerHeight/2,50,9);intro.classList.add('gone');
     const de=document.documentElement;de.classList.remove('locked');de.classList.add('opened');
