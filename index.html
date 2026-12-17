@@ -119,6 +119,16 @@
   .gifw img{width:100%;height:auto;display:block}
   #s9.show .gifw{animation:rise 1.4s .2s cubic-bezier(.16,1,.3,1) forwards}
 
+  /* ---------- 10: timer ---------- */
+  .together{font-weight:800;font-size:clamp(2.3rem,10.5vw,5rem);letter-spacing:-.04em;line-height:1.05;padding:0 .1em .1em;opacity:0;transform:translateY(30px)}
+  #s10.show .together{animation:rise 1.4s .1s cubic-bezier(.16,1,.3,1) forwards}
+  .timer{display:flex;align-items:flex-start;justify-content:center;gap:clamp(4px,1.6vw,12px);margin-top:1.4em;opacity:0;transform:translateY(30px)}
+  #s10.show .timer{animation:rise 1.4s .5s cubic-bezier(.16,1,.3,1) forwards}
+  .timer div{display:flex;flex-direction:column;align-items:center;min-width:clamp(58px,17vw,110px);padding:.55em .3em .5em;border-radius:20px;
+    background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}
+  .timer b{font-weight:700;font-size:clamp(1.7rem,8vw,3.4rem);letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums;color:#fff}
+  .timer small{margin-top:.55em;font-size:clamp(.62rem,2.6vw,.8rem);font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:rgba(245,245,247,.55)}
+  .timer span{font-weight:700;font-size:clamp(1.4rem,6vw,2.6rem);line-height:1;padding-top:.32em;color:#ff8fb1;animation:soft 2s ease-in-out infinite}
   /* ---------- intro ---------- */
   #intro{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:40px;background:#000;
     cursor:pointer;transition:opacity 1.1s ease,visibility 1.1s;-webkit-tap-highlight-color:transparent}
@@ -308,6 +318,18 @@
   <div class="gifw"><img src="love.gif" alt=""></div>
 </section>
 
+<section id="s10">
+  <div class="par" style="display:flex;flex-direction:column;align-items:center">
+    <h2 class="together grad">Столько мы вместе</h2>
+    <div class="timer" id="timer">
+      <div><b id="td">0</b><small>дни</small></div><span>:</span>
+      <div><b id="th">00</b><small>часы</small></div><span>:</span>
+      <div><b id="tm">00</b><small>минуты</small></div><span>:</span>
+      <div><b id="ts">00</b><small>секунды</small></div>
+    </div>
+  </div>
+</section>
+
 <script>
 if('scrollRestoration' in history)history.scrollRestoration='manual';
 const $=id=>document.getElementById(id), clamp=v=>Math.min(1,Math.max(0,v)), ease=t=>t*t*(3-2*t);
@@ -325,11 +347,11 @@ $('avv').innerHTML=[...$('avv').textContent].map((ch,k)=>`<span class="ch" style
 
 // reveal sections once mostly on screen
 const io=new IntersectionObserver(e=>e.forEach(x=>{if(x.intersectionRatio>.5)x.target.classList.add('show')}),{threshold:[.5,.6]});
-['s2','s3','s4','s5','s6','s7','s8','s9'].forEach(id=>io.observe($(id)));
+['s2','s3','s4','s5','s6','s7','s8','s9','s10'].forEach(id=>io.observe($(id)));
 document.querySelectorAll('.arrow').forEach(a=>a.onclick=()=>$(a.dataset.next).scrollIntoView({behavior:'smooth'}));
 
 // ambient colour per section (cross-faded radial glows)
-const AMB=[['255,92,143','150,70,255'],['80,130,255','60,200,255'],['170,90,255','255,92,143'],['255,120,170','255,180,120'],['90,220,140','60,160,255'],['255,170,90','255,92,143'],['255,92,143','170,90,255'],['120,180,255','200,220,255'],['255,92,143','255,180,120']];
+const AMB=[['255,92,143','150,70,255'],['80,130,255','60,200,255'],['170,90,255','255,92,143'],['255,120,170','255,180,120'],['90,220,140','60,160,255'],['255,170,90','255,92,143'],['255,92,143','170,90,255'],['120,180,255','200,220,255'],['255,92,143','255,180,120'],['255,92,143','255,200,120']];
 $('ambs').innerHTML=AMB.map(([a,b])=>`<div class="amb" style="background:radial-gradient(ellipse 70% 45% at 30% 28%,rgba(${a},.30),transparent 70%),radial-gradient(ellipse 60% 45% at 75% 78%,rgba(${b},.22),transparent 70%)"></div>`).join('');
 const ambs=[...$('ambs').children];
 
@@ -404,6 +426,12 @@ function startMusic(){try{const AC=window.AudioContext||window.webkitAudioContex
 snd.onclick=()=>{muted=!muted;snd.classList.toggle('muted',muted);
   if(muted){fadeTo(0,.6);setTimeout(()=>{if(muted)bgm.pause()},650)}else{if(actx&&actx.state==='suspended')actx.resume();bgm.play().catch(()=>{});fadeTo(.55,1.5)}};
 document.addEventListener('visibilitychange',()=>{if(!opened||muted)return;if(document.hidden)bgm.pause();else bgm.play().catch(()=>{})});
+
+// ---- together timer: since 21 May 2025, 00:00 Moscow time ----
+const T0=Date.UTC(2025,4,20,21,0,0);
+(function tickT(){const d=Math.max(0,Math.floor((Date.now()-T0)/1000)),p=n=>String(n).padStart(2,'0');
+  $('td').textContent=Math.floor(d/86400);$('th').textContent=p(Math.floor(d%86400/3600));$('tm').textContent=p(Math.floor(d%3600/60));$('ts').textContent=p(d%60);
+  setTimeout(tickT,1000-Date.now()%1000)})();
 
 // ---- intro open ----
 const intro=$('intro');let opened=false;
