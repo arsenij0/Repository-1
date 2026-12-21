@@ -129,6 +129,34 @@
   .timer b{font-weight:700;font-size:clamp(1.7rem,8vw,3.4rem);letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums;color:#fff}
   .timer small{margin-top:.55em;font-size:clamp(.62rem,2.6vw,.8rem);font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:rgba(245,245,247,.55)}
   .timer span{font-weight:700;font-size:clamp(1.4rem,6vw,2.6rem);line-height:1;padding-top:.32em;color:#ff8fb1;animation:soft 2s ease-in-out infinite}
+  /* ---------- gate: Твоё имя? ---------- */
+  #gate{position:fixed;inset:0;z-index:110;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:0 24px;background:#000;
+    transition:opacity .8s ease,visibility .8s}
+  #gate::before{content:"";position:absolute;left:50%;top:45%;width:110vmin;height:110vmin;margin:-55vmin 0 0 -55vmin;border-radius:50%;pointer-events:none;
+    background:radial-gradient(circle,rgba(255,92,143,.22),rgba(150,70,255,.08) 45%,transparent 68%)}
+  #gate.gone{opacity:0;visibility:hidden}
+  #gate h2{position:relative;font-weight:800;font-size:clamp(2.4rem,11vw,4.4rem);letter-spacing:-.045em;line-height:1.05;padding:0 .1em .08em}
+  .gsel,.gbtn{position:relative;font-family:inherit;width:min(100%,340px);border-radius:18px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .gsel{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;font-size:1.05rem;font-weight:500;color:rgba(245,245,247,.55);
+    background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);transition:border-color .3s,box-shadow .3s}
+  .gsel.has{color:#f5f5f7}
+  .gsel svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.7}
+  .gsel.bad{border-color:#ff4f6d;box-shadow:0 0 0 4px rgba(255,79,109,.18);animation:shake .5s}
+  .gbtn{padding:16px;font-size:1.1rem;font-weight:700;border:0;color:#1a0710;background:linear-gradient(135deg,#fff,#ffc4d6 55%,#ff86ab);
+    box-shadow:0 12px 40px -8px rgba(255,110,160,.7);transition:transform .2s}
+  .gbtn:active{transform:scale(.96)}
+  .sheet{position:fixed;inset:0;z-index:111;display:flex;flex-direction:column;justify-content:flex-end;background:rgba(0,0,0,.55);opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s}
+  .sheet.on{opacity:1;visibility:visible}
+  .sheet .box{height:min(78vh,640px);display:flex;flex-direction:column;background:#141417;border-radius:26px 26px 0 0;border-top:1px solid rgba(255,255,255,.1);
+    padding:10px 16px calc(10px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .45s cubic-bezier(.16,1,.3,1)}
+  .sheet.on .box{transform:none}
+  .sheet .grab{width:40px;height:5px;border-radius:3px;background:rgba(255,255,255,.22);margin:0 auto 12px}
+  .sheet input{width:100%;padding:13px 16px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.07);color:#f5f5f7;
+    font-family:inherit;font-size:16px;outline:none}
+  .sheet input:focus{border-color:rgba(255,143,177,.6)}
+  .sheet ul{list-style:none;flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;margin-top:8px}
+  .sheet li{padding:14px 8px;font-size:1.05rem;color:#f5f5f7;border-bottom:1px solid rgba(255,255,255,.06);cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .sheet li:active,.sheet li.sel{color:#ff8fb1}
   /* ---------- intro ---------- */
   #intro{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:40px;background:#000;
     cursor:pointer;transition:opacity 1.1s ease,visibility 1.1s;-webkit-tap-highlight-color:transparent}
@@ -251,6 +279,12 @@
 </div>
 <div class="dots" id="dots"></div>
 
+<div id="gate">
+  <h2 class="grad">Твоё имя?</h2>
+  <button class="gsel" id="gsel" type="button"><span id="gname">выбрать</span><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+  <button class="gbtn" id="gbtn" type="button">Войти</button>
+</div>
+<div class="sheet" id="sheet"><div class="box"><div class="grab"></div><input id="gq" type="search" placeholder="Поиск" autocomplete="off" autocorrect="off" spellcheck="false"><ul id="glist"></ul></div></div>
 <div id="intro" role="button" aria-label="Тапни по котику">
   <div id="cat"><div class="in"><img src="pusheen.png" alt=""></div></div>
 </div>
@@ -432,6 +466,18 @@ const T0=Date.UTC(2025,4,20,21,0,0);
 (function tickT(){const d=Math.max(0,Math.floor((Date.now()-T0)/1000)),p=n=>String(n).padStart(2,'0');
   $('td').textContent=Math.floor(d/86400);$('th').textContent=p(Math.floor(d%86400/3600));$('tm').textContent=p(Math.floor(d%3600/60));$('ts').textContent=p(d%60);
   setTimeout(tickT,1000-Date.now()%1000)})();
+
+// ---- gate: «Твоё имя?» ----
+(()=>{const NAMES=["Агата", "Алевтина", "Александр", "Александра", "Алексей", "Алёна", "Алина", "Алиса", "Алла", "Анастасия", "Анатолий", "Ангелина", "Андрей", "Анжела", "Анна", "Антон", "Антонина", "Арина", "Арсений", "Артём", "Артур", "Богдан", "Борис", "Вадим", "Валентин", "Валентина", "Валерий", "Валерия", "Варвара", "Василий", "Василиса", "Вера", "Вероника", "Виктор", "Виктория", "Виолетта", "Виталий", "Владимир", "Владислав", "Всеволод", "Вячеслав", "Галина", "Геннадий", "Георгий", "Глеб", "Григорий", "Давид", "Даниил", "Дарина", "Дарья", "Денис", "Диана", "Дмитрий", "Ева", "Евгений", "Евгения", "Егор", "Екатерина", "Елена", "Елизавета", "Есения", "Жанна", "Захар", "Злата", "Зоя", "Иван", "Игорь", "Илья", "Инна", "Ирина", "Камилла", "Карина", "Каролина", "Кира", "Кирилл", "Константин", "Кристина", "Ксения", "Лариса", "Лев", "Леонид", "Лиана", "Лилия", "Люба", "Любашенька", "Любовь", "Людмила", "Майя", "Макар", "Максим", "Маргарита", "Марина", "Мария", "Марк", "Марьяна", "Матвей", "Милана", "Мирослава", "Михаил", "Надежда", "Наталья", "Никита", "Николай", "Нина", "Оксана", "Олег", "Олеся", "Ольга", "Павел", "Пётр", "Полина", "Раиса", "Регина", "Роман", "Руслан", "Савелий", "Светлана", "Семён", "Серафима", "Сергей", "София", "Станислав", "Степан", "Стефания", "Таисия", "Тамара", "Татьяна", "Тимофей", "Тимур", "Ульяна", "Фёдор", "Филипп", "Эвелина", "Эдуард", "Элина", "Юлия", "Юрий", "Ян", "Яна", "Ярослав", "Ярослава"],gsel=$('gsel'),gname=$('gname'),sheet=$('sheet'),gq=$('gq'),gl=$('glist');let pick='';
+  const norm=t=>t.toLowerCase().replace(/ё/g,'е');
+  function render(){const q=norm(gq.value.trim());gl.innerHTML=NAMES.filter(n=>!q||norm(n).includes(q)).map(n=>`<li${n===pick?' class="sel"':''}>${n}</li>`).join('')}
+  gsel.onclick=()=>{gq.value='';render();sheet.classList.add('on');gl.scrollTop=0};
+  gq.oninput=render;
+  gl.onclick=e=>{const li=e.target.closest('li');if(!li)return;pick=li.textContent;gname.textContent=pick;gsel.classList.add('has');gsel.classList.remove('bad');sheet.classList.remove('on');gq.blur()};
+  sheet.onclick=e=>{if(e.target===sheet){sheet.classList.remove('on');gq.blur()}};
+  $('gbtn').onclick=()=>{if(pick==='Любашенька'){$('gate').classList.add('gone');if(navigator.vibrate)navigator.vibrate(30)}
+    else{gsel.classList.remove('bad');void gsel.offsetWidth;gsel.classList.add('bad');if(navigator.vibrate)navigator.vibrate(120)}};
+})();
 
 // ---- intro open ----
 const intro=$('intro');let opened=false;
